@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Halo's 90-Day Lockdown</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0A0A0F; --surface: #111118; --border: #1E1E2E;
+    --gold: #C9A84C; --gold-dim: #8A6F33; --blue: #4A7CFF;
+    --green: #4CAF7C; --purple: #9B6FFF; --text: #E8E8F0;
+    --muted: #666680; --soft: #9999AA;
+  }
+  body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; font-weight: 300; line-height: 1.7; padding: 0 0 80px; }
+
+  .hero { padding: 64px 24px 48px; max-width: 720px; margin: 0 auto; border-bottom: 1px solid var(--border); }
+  .hero-label { font-family: 'Syne', sans-serif; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 20px; }
+  .hero h1 { font-family: 'Syne', sans-serif; font-size: clamp(32px, 6vw, 52px); font-weight: 800; line-height: 1.1; margin-bottom: 20px; }
+  .hero h1 span { color: var(--gold); }
+  .hero p { color: var(--soft); font-size: 15px; max-width: 480px; }
+
+  .container { max-width: 720px; margin: 0 auto; padding: 0 24px; }
+  .section { margin-top: 56px; }
+  .section-label { font-family: 'Syne', sans-serif; font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .section-title { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 700; margin-bottom: 24px; }
+
+  /* GOALS */
+  .goal-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 28px; margin-bottom: 16px; position: relative; overflow: hidden; }
+  .goal-card::before { content: ''; position: absolute; top: 0; left: 0; width: 3px; height: 100%; }
+  .goal-card.gold::before { background: var(--gold); }
+  .goal-card.blue::before { background: var(--blue); }
+  .goal-card.green::before { background: var(--green); }
+  .goal-number { font-family: 'Syne', sans-serif; font-size: 11px; letter-spacing: 0.2em; color: var(--muted); text-transform: uppercase; margin-bottom: 8px; }
+  .goal-title { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+  .goal-card.gold .goal-title { color: var(--gold); }
+  .goal-card.blue .goal-title { color: var(--blue); }
+  .goal-card.green .goal-title { color: var(--green); }
+  .goal-target { font-size: 13px; color: var(--soft); margin-bottom: 16px; }
+  .steps-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .steps-list li { font-size: 14px; color: var(--text); padding-left: 20px; position: relative; }
+  .steps-list li::before { content: '→'; position: absolute; left: 0; color: var(--muted); font-size: 12px; }
+
+  /* INCOME SPLIT */
+  .split-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+  @media (max-width: 480px) { .split-row { grid-template-columns: 1fr; } }
+  .split-card { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 16px; text-align: center; }
+  .split-pct { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800; margin-bottom: 4px; }
+  .split-label { font-size: 12px; color: var(--soft); }
+  .split-card.debt .split-pct { color: var(--green); }
+  .split-card.life .split-pct { color: var(--gold); }
+  .split-card.biz .split-pct { color: var(--blue); }
+
+  /* MILESTONES */
+  .milestone-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 520px) { .milestone-grid { grid-template-columns: 1fr; } }
+  .milestone-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+  .milestone-cat { font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 12px; font-family: 'Syne', sans-serif; }
+  .milestone-cat.business { color: var(--gold); }
+  .milestone-cat.growth { color: var(--blue); }
+  .milestone-cat.reading { color: var(--purple); }
+  .milestone-cat.faith { color: var(--green); }
+  .milestone-cat.forex { color: #FF7C4A; }
+  .milestone-item { font-size: 13px; color: var(--soft); padding: 6px 0; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
+  .milestone-item:last-child { border-bottom: none; }
+  .milestone-item .dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .business .dot { background: var(--gold); }
+  .growth .dot { background: var(--blue); }
+  .reading .dot { background: var(--purple); }
+  .faith .dot { background: var(--green); }
+  .forex-dot { background: #FF7C4A; }
+  .milestone-tag { font-size: 10px; margin-left: auto; padding: 2px 6px; border-radius: 4px; white-space: nowrap; }
+  .tag-day30 { background: rgba(201,168,76,0.15); color: var(--gold); }
+  .tag-day60 { background: rgba(74,124,255,0.15); color: var(--blue); }
+  .tag-day90 { background: rgba(76,175,124,0.15); color: var(--green); }
+  .tag-ongoing { background: rgba(155,111,255,0.15); color: var(--purple); }
+
+  /* READING TRACK */
+  .reading-track { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 0; }
+  @media (max-width: 520px) { .reading-track { grid-template-columns: 1fr; } }
+  .reading-month { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+  .reading-month-label { font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; font-family: 'Syne', sans-serif; }
+  .reading-month-book { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; color: var(--purple); margin-bottom: 4px; }
+  .reading-month-note { font-size: 12px; color: var(--soft); }
+
+  /* RITUALS */
+  .ritual-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  @media (max-width: 520px) { .ritual-row { grid-template-columns: 1fr; } }
+  .ritual-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; }
+  .ritual-icon { font-size: 22px; margin-bottom: 12px; }
+  .ritual-title { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; margin-bottom: 6px; color: var(--gold); }
+  .ritual-desc { font-size: 13px; color: var(--soft); line-height: 1.6; }
+  .ritual-tag { display: inline-block; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; padding: 3px 8px; border-radius: 4px; margin-bottom: 12px; }
+  .ritual-tag.morning { background: rgba(201,168,76,0.15); color: var(--gold); }
+  .ritual-tag.evening { background: rgba(74,124,255,0.15); color: var(--blue); }
+
+  /* MORNING BLOCK */
+  .morning-block { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 16px; }
+  .morning-header { padding: 16px 24px; border-bottom: 1px solid var(--border); font-family: 'Syne', sans-serif; font-weight: 700; font-size: 14px; color: var(--gold); letter-spacing: 0.05em; }
+  .morning-timeline { padding: 20px 24px; display: flex; flex-direction: column; gap: 12px; }
+  .mt-row { display: grid; grid-template-columns: 70px 1fr; gap: 16px; align-items: start; }
+  .mt-time { font-family: 'Syne', sans-serif; font-size: 12px; color: var(--gold); font-weight: 600; padding-top: 2px; }
+  .mt-task { font-size: 14px; color: var(--text); }
+  .mt-task small { display: block; font-size: 12px; color: var(--soft); margin-top: 2px; }
+  .linkedin-only { font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--blue); background: rgba(74,124,255,0.12); padding: 2px 7px; border-radius: 4px; margin-left: 6px; }
+  .forex-tag { font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #FF7C4A; background: rgba(255,124,74,0.12); padding: 2px 7px; border-radius: 4px; margin-left: 6px; }
+
+  /* SCHEDULE */
+  .schedule-day { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 12px; overflow: hidden; }
+  .day-header { padding: 16px 24px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+  .day-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 15px; }
+  .day-type { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+  .time-blocks { padding: 16px 24px; display: flex; flex-direction: column; gap: 10px; }
+  .time-block { display: grid; grid-template-columns: 120px 1fr; gap: 12px; align-items: start; }
+  .time-label { font-size: 12px; color: var(--muted); font-family: 'Syne', sans-serif; padding-top: 1px; }
+  .time-task { font-size: 14px; color: var(--text); }
+  .time-task small { display: block; font-size: 12px; color: var(--soft); margin-top: 2px; }
+  .badge { display: inline-block; font-size: 10px; padding: 2px 7px; border-radius: 4px; margin-left: 6px; vertical-align: middle; }
+  .badge.school { background: rgba(74,124,255,0.2); color: var(--blue); }
+  .badge.work { background: rgba(201,168,76,0.2); color: var(--gold); }
+  .badge.ritual { background: rgba(76,175,124,0.2); color: var(--green); }
+  .badge.forex { background: rgba(255,124,74,0.2); color: #FF7C4A; }
+
+  /* OUTREACH */
+  .outreach-steps { counter-reset: step; display: flex; flex-direction: column; gap: 12px; }
+  .outreach-step { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px 24px 24px 72px; position: relative; }
+  .outreach-step::before { counter-increment: step; content: counter(step); position: absolute; left: 24px; top: 24px; font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; color: var(--gold-dim); }
+  .outreach-step h4 { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; margin-bottom: 6px; color: var(--gold); }
+  .outreach-step p { font-size: 14px; color: var(--soft); }
+
+  .weekly-note { background: rgba(74,124,255,0.08); border: 1px solid rgba(74,124,255,0.2); border-radius: 10px; padding: 18px 22px; font-size: 14px; color: var(--soft); margin-top: 16px; }
+  .weekly-note strong { color: var(--blue); font-weight: 500; }
+
+  .mantra { margin-top: 56px; padding: 40px 28px; background: var(--surface); border: 1px solid var(--gold-dim); border-radius: 16px; text-align: center; }
+  .mantra p { font-family: 'Syne', sans-serif; font-size: clamp(16px, 3vw, 22px); font-weight: 600; line-height: 1.5; color: var(--gold); }
+  .mantra small { display: block; margin-top: 12px; font-size: 13px; color: var(--muted); }
+
+  hr { border: none; border-top: 1px solid var(--border); margin: 48px 0; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-label">Halo · 90-Day Lockdown · July – September 2025</div>
+  <h1>One last shot.<br><span>All in.</span></h1>
+  <p>No scattering. No passive waiting. Three goals, a daily structure, and the discipline to see it through.</p>
+</div>
+
+<div class="container">
+
+  <!-- GOALS -->
+  <div class="section">
+    <div class="section-label">The Three Goals</div>
+    <div class="section-title">What winning looks like</div>
+
+    <div class="goal-card gold">
+      <div class="goal-number">Goal 01</div>
+      <div class="goal-title">Land One Paying Client</div>
+      <div class="goal-target">Target: ₦100k+/month · Ghostwriting or SMM · By Day 45</div>
+      <ul class="steps-list">
+        <li>Build a list of 30 founders/business owners already in your LinkedIn network this week</li>
+        <li>Spend 10 mins daily engaging genuinely on 3 targets' posts before pitching</li>
+        <li>Send 3 warm DMs per week — conversation opener, not a pitch</li>
+        <li>After a response, send a tailored offer with one clear outcome they get</li>
+        <li>Follow up once after 5 days if no reply — then move on</li>
+        <li>Track every outreach: name, date, status in a simple spreadsheet</li>
+      </ul>
+    </div>
+
+    <div class="goal-card blue">
+      <div class="goal-number">Goal 02</div>
+      <div class="goal-title">Launch Write to Scale — 10 Beta Students</div>
+      <div class="goal-target">Target: ₦70,000 lump sum · Beta at ₦7,000 · Launch by Day 30</div>
+      <ul class="steps-list">
+        <li>Set a hard launch date in the first 2 weeks — announce it publicly</li>
+        <li>Finish Class 2 this week; complete all 5 classes within 3 weeks</li>
+        <li>Post one course-related content piece per week (a lesson, a result, a preview)</li>
+        <li>DM your warmest followers directly — people who engaged with the webinar first</li>
+        <li>Beta closes at 10 students — price goes up after, make that clear</li>
+        <li>Payment link goes live from day one — don't wait for perfection</li>
+      </ul>
+    </div>
+
+    <div class="goal-card green">
+      <div class="goal-number">Goal 03</div>
+      <div class="goal-title">Reduce Debt by ₦200,000</div>
+      <div class="goal-target">Target: From ₦1.15M → ₦950k · Every naira split intentionally</div>
+      <ul class="steps-list">
+        <li>Every naira earned is split immediately — no exceptions</li>
+        <li>Track your debt balance weekly — watching it drop is motivation</li>
+        <li>Course launch (₦70k) + one client month (₦100k) = ₦170k in 60 days</li>
+        <li>No new financial commitments until first client is signed</li>
+      </ul>
+      <div class="split-row">
+        <div class="split-card debt">
+          <div class="split-pct">50%</div>
+          <div class="split-label">Debt Repayment</div>
+        </div>
+        <div class="split-card life">
+          <div class="split-pct">30%</div>
+          <div class="split-label">Living Expenses<br><small style="color:var(--muted);font-size:11px">food · data · transport</small></div>
+        </div>
+        <div class="split-card biz">
+          <div class="split-pct">20%</div>
+          <div class="split-label">Business Reinvestment</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- MILESTONES -->
+  <div class="section">
+    <div class="section-label">The Full Picture</div>
+    <div class="section-title">All Milestones — 90 Days</div>
+
+    <div class="milestone-grid">
+      <div class="milestone-card">
+        <div class="milestone-cat business">Business</div>
+        <div class="milestone-item"><span class="dot" style="background:var(--gold)"></span> Land first paying client <span class="milestone-tag tag-day45">Day 45</span></div>
+        <div class="milestone-item"><span class="dot" style="background:var(--gold)"></span> 10 beta students enrolled <span class="milestone-tag tag-day30">Day 30</span></div>
+        <div class="milestone-item"><span class="dot" style="background:var(--gold)"></span> Debt: ₦1.15M → ₦950k <span class="milestone-tag tag-day90">Day 90</span></div>
+      </div>
+
+      <div class="milestone-card">
+        <div class="milestone-cat growth">Audience Growth</div>
+        <div class="milestone-item"><span class="dot" style="background:var(--blue)"></span> LinkedIn: 1,700 → 2,000 <span class="milestone-tag tag-day90">Day 90</span></div>
+        <div class="milestone-item"><span class="dot" style="background:var(--blue)"></span> X: 1,400 → 2,000 <span class="milestone-tag tag-day90">Day 90</span></div>
+      </div>
+
+      <div class="milestone-card">
+        <div class="milestone-cat reading">Reading</div>
+        <div class="milestone-item"><span class="dot" style="background:var(--purple)"></span> Think and Grow Rich <span class="milestone-tag tag-day30">July</span></div>
+        <div class="milestone-item"><span class="dot" style="background:var(--purple)"></span> Steal Like an Artist <span class="milestone-tag tag-day60">August</span></div>
+        <div class="milestone-item"><span class="dot" style="background:var(--purple)"></span> The Subtle Art… <span class="milestone-tag tag-day90">September</span></div>
+      </div>
+
+      <div class="milestone-card">
+        <div class="milestone-cat faith">Faith</div>
+        <div class="milestone-item"><span class="dot" style="background:var(--green)"></span> Complete Psalms <span class="milestone-tag tag-ongoing">Ongoing</span></div>
+        <div class="milestone-item"><span class="dot" style="background:var(--green)"></span> Complete Ephesians <span class="milestone-tag tag-ongoing">Ongoing</span></div>
+        <div class="milestone-item"><span class="dot" style="background:var(--green)"></span> Complete Revelation <span class="milestone-tag tag-ongoing">Ongoing</span></div>
+      </div>
+
+      <div class="milestone-card">
+        <div class="milestone-cat forex">Forex</div>
+        <div class="milestone-item"><span class="dot" style="background:#FF7C4A"></span> Chart analysis — Mon to Fri <span class="milestone-tag tag-ongoing">Daily</span></div>
+        <div class="milestone-item"><span class="dot" style="background:#FF7C4A"></span> Stay consistent for 90 days <span class="milestone-tag tag-day90">Day 90</span></div>
+      </div>
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- READING TRACK -->
+  <div class="section">
+    <div class="section-label">One Book Per Month</div>
+    <div class="section-title">Reading Roadmap</div>
+    <div class="reading-track">
+      <div class="reading-month">
+        <div class="reading-month-label">July · Day 1–30</div>
+        <div class="reading-month-book">Think and Grow Rich</div>
+        <div class="reading-month-note">Napoleon Hill · Mindset + wealth principles</div>
+      </div>
+      <div class="reading-month">
+        <div class="reading-month-label">August · Day 31–60</div>
+        <div class="reading-month-book">Steal Like an Artist</div>
+        <div class="reading-month-note">Austin Kleon · Creativity + originality</div>
+      </div>
+      <div class="reading-month">
+        <div class="reading-month-label">September · Day 61–90</div>
+        <div class="reading-month-book">The Subtle Art of Not Giving a F*ck</div>
+        <div class="reading-month-note">Mark Manson · Focus + priorities</div>
+      </div>
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- MORNING ROUTINE -->
+  <div class="section">
+    <div class="section-label">Every Single Day</div>
+    <div class="section-title">Morning Routine</div>
+
+    <div class="morning-block">
+      <div class="morning-header">Mon · Wed · Fri — LinkedIn + X Days</div>
+      <div class="morning-timeline">
+        <div class="mt-row">
+          <div class="mt-time">6:00</div>
+          <div class="mt-task">Wake up + Prayer <small>10 minutes. Before the phone. Before anything.</small></div>
+        </div>
+        <div class="mt-row">
+          <div class="mt-time">6:10</div>
+          <div class="mt-task">Engage on X <small>10 minutes of genuine engagement before posting</small></div>
+        </div>
+        <div class="mt-row">
+          <div class="mt-time">6:20</div>
+          <div class="mt-task">Post on X + Engage on LinkedIn <small>Post goes live on X · 7–8 mins engaging LinkedIn before your post</small></div>
+        </div>
+        <div class="mt-row">
+          <div class="mt-time">6:30</div>
+          <div class="mt-task">Post on LinkedIn <span class="linkedin-only">LinkedIn days only</span></div>
+        </div>
+        <div class="mt-row">
+          <div class="mt-time">6:40</div>
+          <div class="mt-task">Post-engage on X + Post-engage on LinkedIn <small>10 mins each — reply to comments, engage with others</small></div>
+        </div>
+        <div class="mt-row">
+          <div class="mt-time">7:00</div>
+          <div class="mt-task">Second prayer + day begins</div>
+        </div>
+        <div class="mt-row">
+          <div class="mt-time">7:10</div>
+          <div class="mt-task">Forex — chart analysis <span class="forex-tag">Non-negotiable</span><small>30–60 mins · Mon–Fri</small></div>
+        </div>
+        <div class="mt-row">
+          <div class="mt-time">8:00+</div>
+          <div class="mt-task">Work begins (outreach, course, school prep)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="morning-block">
+      <div class="morning-header">Tue · Thu — X Only Days</div>
+      <div class="morning-timeline">
+        <div class="mt-row">
+          <div class="mt-time">6:00</div>
+          <div class="mt-task">Wake up + Prayer <small>10 minutes. Non-negotiable.</small></div>
+        </div>
+        <div class="mt-row">
+          <div class="mt-time">6:10</div>
+          <div class="mt-task">Engage on X <small>10 minutes before posting</small></div>
+        </div>
+        <div class="mt-row">
+          <div class="mt-time">6:20</div>
+          <div class="mt-task">Post on X</div>
+        </div>
+        <div class="mt-row">
+          <div class="mt-time">6:30</div>
+          <div class="mt-task">Post-engage on X <small>10 minutes</small></div>
+        </div>
+        <div class="mt-row">
+          <div class="mt-time">6:40</div>
+          <div class="mt-task">Second prayer + day begins</div>
+        </div>
+        <div class="mt-row">
+          <div class="mt-time">6:50</div>
+          <div class="mt-task">Forex — chart analysis <span class="forex-tag">Non-negotiable</span><small>30–60 mins · Mon–Fri</small></div>
+        </div>
+        <div class="mt-row">
+          <div class="mt-time">7:30+</div>
+          <div class="mt-task">Work begins (outreach, course, school prep)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="morning-block">
+      <div class="morning-header">Sat · Sun — Rest Days</div>
+      <div class="morning-timeline">
+        <div class="mt-row">
+          <div class="mt-time">6:00</div>
+          <div class="mt-task">Wake up + Prayer</div>
+        </div>
+        <div class="mt-row">
+          <div class="mt-time">6:10</div>
+          <div class="mt-task">Engage on X → Post on X → Post-engage</div>
+        </div>
+        <div class="mt-row">
+          <div class="mt-time">6:50</div>
+          <div class="mt-task">Second prayer · No forex on weekends · Morning is yours</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- EVENING RITUALS -->
+  <div class="section">
+    <div class="section-label">Every Evening</div>
+    <div class="section-title">Evening Non-Negotiables</div>
+
+    <div class="ritual-row">
+      <div class="ritual-card">
+        <div class="ritual-tag evening">9:00 PM</div>
+        <div class="ritual-icon">📖</div>
+        <div class="ritual-title">Bible Study</div>
+        <div class="ritual-desc">20–30 mins. Psalms, Ephesians, Revelation. This closes the day. Non-negotiable.</div>
+      </div>
+      <div class="ritual-card">
+        <div class="ritual-tag evening">9:30 PM</div>
+        <div class="ritual-icon">📚</div>
+        <div class="ritual-title">Read — 20 Minutes</div>
+        <div class="ritual-desc">One book per month. Craft and mindset. Think and Grow Rich → Steal Like an Artist → The Subtle Art.</div>
+      </div>
+    </div>
+
+    <div class="ritual-row">
+      <div class="ritual-card">
+        <div class="ritual-tag evening">9:50 PM</div>
+        <div class="ritual-icon">✍️</div>
+        <div class="ritual-title">Journal</div>
+        <div class="ritual-desc">Full entry. What happened today, how you felt, what you're learning, what tomorrow needs. Let it out here — not on your timeline.</div>
+      </div>
+      <div class="ritual-card">
+        <div class="ritual-tag evening">10:15 PM</div>
+        <div class="ritual-icon">✅</div>
+        <div class="ritual-title">Daily Review</div>
+        <div class="ritual-desc">3 questions: What did I do toward my goals today? What carries to tomorrow? What am I grateful for? 5 minutes then rest.</div>
+      </div>
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- WEEKLY SCHEDULE -->
+  <div class="section">
+    <div class="section-label">Day by Day</div>
+    <div class="section-title">Your Weekly Routine</div>
+
+    <div class="schedule-day">
+      <div class="day-header">
+        <div class="day-name">Monday</div>
+        <div class="day-type">School Day · LinkedIn Day · Light Work Window</div>
+      </div>
+      <div class="time-blocks">
+        <div class="time-block"><div class="time-label">6:00 – 8:00</div><div class="time-task">Morning routine + Forex <span class="badge forex">Charts</span></div></div>
+        <div class="time-block"><div class="time-label">8:00 – 9:30</div><div class="time-task">Outreach work <span class="badge work">Goal 1</span><small>Engage 3 LinkedIn targets · Send 1 DM · Update tracker</small></div></div>
+        <div class="time-block"><div class="time-label">9:30 – 10:15</div><div class="time-task">School prep / commute</div></div>
+        <div class="time-block"><div class="time-label">10:30 – 3:30</div><div class="time-task">School <span class="badge school">MCB 502 + MCB 504</span></div></div>
+        <div class="time-block"><div class="time-label">4:00 – 6:00</div><div class="time-task">Course work <span class="badge work">Goal 2</span><small>Record or refine one class section · Edit slides</small></div></div>
+        <div class="time-block"><div class="time-label">9:00 PM+</div><div class="time-task">Evening rituals <span class="badge ritual">Non-negotiable</span></div></div>
+      </div>
+    </div>
+
+    <div class="schedule-day">
+      <div class="day-header">
+        <div class="day-name">Tuesday</div>
+        <div class="day-type">Heaviest School Day · X Only · Protect Your Energy</div>
+      </div>
+      <div class="time-blocks">
+        <div class="time-block"><div class="time-label">6:00 – 7:30</div><div class="time-task">Morning routine + Forex <span class="badge forex">Charts</span></div></div>
+        <div class="time-block"><div class="time-label">7:30 – 8:15</div><div class="time-task">Send 1 LinkedIn DM + school prep<small>Only real work window today — use it for one outreach action</small></div></div>
+        <div class="time-block"><div class="time-label">8:30 – 4:30</div><div class="time-task">School <span class="badge school">MCB 506 + MCB 514</span></div></div>
+        <div class="time-block"><div class="time-label">5:00 – 6:30</div><div class="time-task">Rest — intentional, not laziness<small>Long school days need recovery.</small></div></div>
+        <div class="time-block"><div class="time-label">6:30 – 8:30</div><div class="time-task">Course content or community engagement <span class="badge work">Goal 2</span></div></div>
+        <div class="time-block"><div class="time-label">9:00 PM+</div><div class="time-task">Evening rituals <span class="badge ritual">Non-negotiable</span></div></div>
+      </div>
+    </div>
+
+    <div class="schedule-day">
+      <div class="day-header">
+        <div class="day-name">Wednesday</div>
+        <div class="day-type">No School · LinkedIn Day · Most Important Day of the Week</div>
+      </div>
+      <div class="time-blocks">
+        <div class="time-block"><div class="time-label">6:00 – 8:00</div><div class="time-task">Morning routine + Forex <span class="badge forex">Charts</span></div></div>
+        <div class="time-block"><div class="time-label">8:00 – 9:30</div><div class="time-task">Outreach block <span class="badge work">Goal 1</span><small>Engage 3 targets · Send 1–2 DMs · Update tracker</small></div></div>
+        <div class="time-block"><div class="time-label">9:30 – 12:30</div><div class="time-task">Deep work — Course creation <span class="badge work">Goal 2</span><small>Recording, editing, writing teaching notes. Uninterrupted.</small></div></div>
+        <div class="time-block"><div class="time-label">12:30 – 1:30</div><div class="time-task">Lunch + screen break</div></div>
+        <div class="time-block"><div class="time-label">1:30 – 3:30</div><div class="time-task">Client follow-ups + pitch crafting <span class="badge work">Goal 1</span><small>Check DM replies · Write pitch messages for warm leads</small></div></div>
+        <div class="time-block"><div class="time-label">3:30 – 5:30</div><div class="time-task">Content batching<small>Draft X posts for Thu–Sat · Draft Friday LinkedIn post</small></div></div>
+        <div class="time-block"><div class="time-label">9:00 PM+</div><div class="time-task">Evening rituals <span class="badge ritual">Non-negotiable</span></div></div>
+      </div>
+    </div>
+
+    <div class="schedule-day">
+      <div class="day-header">
+        <div class="day-name">Thursday</div>
+        <div class="day-type">Half School Day · X Only · Strong Afternoon</div>
+      </div>
+      <div class="time-blocks">
+        <div class="time-block"><div class="time-label">6:00 – 7:30</div><div class="time-task">Morning routine + Forex <span class="badge forex">Charts</span></div></div>
+        <div class="time-block"><div class="time-label">7:30 – 1:15</div><div class="time-task">School prep + commute <span class="badge school">MCB 512 (1:30–3:30)</span></div></div>
+        <div class="time-block"><div class="time-label">4:00 – 7:00</div><div class="time-task">Deep work block <span class="badge work">Goals 1 & 2</span><small>Course not done: record. Course done: outreach and follow-ups.</small></div></div>
+        <div class="time-block"><div class="time-label">9:00 PM+</div><div class="time-task">Evening rituals <span class="badge ritual">Non-negotiable</span></div></div>
+      </div>
+    </div>
+
+    <div class="schedule-day">
+      <div class="day-header">
+        <div class="day-name">Friday</div>
+        <div class="day-type">No School · LinkedIn Day · Outreach + Review Day</div>
+      </div>
+      <div class="time-blocks">
+        <div class="time-block"><div class="time-label">6:00 – 8:00</div><div class="time-task">Morning routine + Forex <span class="badge forex">Charts</span></div></div>
+        <div class="time-block"><div class="time-label">8:00 – 10:00</div><div class="time-task">Outreach + DM replies <span class="badge work">Goal 1</span><small>Check all replies · Send follow-ups · Engage targets</small></div></div>
+        <div class="time-block"><div class="time-label">10:00 – 12:00</div><div class="time-task">Course or client work <span class="badge work">Goals 1 & 2</span></div></div>
+        <div class="time-block"><div class="time-label">12:00 – 2:00</div><div class="time-task">Weekly review<small>DMs sent? Replies? Course progress? Debt balance? Follower counts? What worked?</small></div></div>
+        <div class="time-block"><div class="time-label">2:00 PM+</div><div class="time-task">Rest — Friday afternoon is yours</div></div>
+        <div class="time-block"><div class="time-label">9:00 PM+</div><div class="time-task">Evening rituals <span class="badge ritual">Non-negotiable</span></div></div>
+      </div>
+    </div>
+
+    <div class="schedule-day">
+      <div class="day-header">
+        <div class="day-name">Saturday & Sunday</div>
+        <div class="day-type">X Only · Rest + Light Work · No Forex</div>
+      </div>
+      <div class="time-blocks">
+        <div class="time-block"><div class="time-label">6:00 – 6:50</div><div class="time-task">Morning routine (X only — no forex on weekends)</div></div>
+        <div class="time-block"><div class="time-label">Saturday</div><div class="time-task">2–3 hours max of work<small>Batch content · Catch up on course tasks · Respond to DMs</small></div></div>
+        <div class="time-block"><div class="time-label">Sunday</div><div class="time-task">Church + full rest<small>No outreach. No work pressure. Recharge so Monday you're sharp.</small></div></div>
+        <div class="time-block"><div class="time-label">9:00 PM+</div><div class="time-task">Evening rituals both nights <span class="badge ritual">Non-negotiable</span></div></div>
+      </div>
+    </div>
+
+    <div class="weekly-note">
+      <strong>Weekly minimum to call it a win:</strong> 3 DMs sent · 3 LinkedIn posts published · 7 X posts published · 1 course task completed · debt tracker updated · follower counts checked · journal written every night. Hit all seven and the week counts.
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- OUTREACH SYSTEM -->
+  <div class="section">
+    <div class="section-label">Client Acquisition</div>
+    <div class="section-title">The 4-Step Outreach System</div>
+    <div class="outreach-steps">
+      <div class="outreach-step">
+        <h4>Identify — Build Your 30-Person List</h4>
+        <p>Go through your LinkedIn connections this week. Filter for founders, CEOs, business owners, brand managers. Small businesses count. Spreadsheet: Name · Company · Last Post Date · Status.</p>
+      </div>
+      <div class="outreach-step">
+        <h4>Warm Up — Engage Before You Pitch</h4>
+        <p>For 3–5 days before messaging someone, leave one real comment on their content. Not "great post" — something specific. They'll recognize your name when your DM arrives.</p>
+      </div>
+      <div class="outreach-step">
+        <h4>Open the Conversation — No Pitch Yet</h4>
+        <p>Your first DM is not a pitch. Reference something specific — their business, a post they wrote, a challenge they mentioned. Ask one relevant question. Make it about them.</p>
+      </div>
+      <div class="outreach-step">
+        <h4>Pitch Only When They Respond</h4>
+        <p>Once there's a reply, introduce what you do briefly and offer one clear outcome: "I help founders grow their LinkedIn so inbound leads come to them. Want to know how I'd approach yours?" Then wait.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="mantra">
+    <p>"I don't need everything to work.<br>I need one thing to work first.<br>Then I build from there."</p>
+    <small>90 days. Two clients. One course. One direction.</small>
+  </div>
+
+</div>
+</body>
+</html>
